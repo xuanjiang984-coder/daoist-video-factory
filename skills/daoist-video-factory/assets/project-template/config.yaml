@@ -50,6 +50,19 @@ provider_settings:
     model: gpt-image-2
     size: "1536x864"
     n: 1
+    connect_timeout_seconds: 10
+    read_timeout_seconds: 120
+    poll_interval_seconds: 2
+    max_poll_seconds: 120
+    estimated_cost: unknown
+    field_mapping:
+      request_id: request_id
+      task_id: output.task_id
+      status: output.task_status
+      output_urls: output.results
+      actual_cost: usage.cost
+      usage: usage
+      error_code: code
     capabilities:
       kinds: [image]
       aspect_ratios: ["16:9", "9:16", "3:4", "4:3"]
@@ -68,6 +81,20 @@ provider_settings:
     submit_path: ""
     status_path: ""
     field_mapping: {}
+    request_mapping:
+      model: model
+      prompt: prompt
+      image_url: image_url
+      aspect_ratio: aspect_ratio
+      resolution: resolution
+      duration_seconds: duration
+    upload_path: ""
+    upload_field: file
+    connect_timeout_seconds: 10
+    read_timeout_seconds: 120
+    poll_interval_seconds: 2
+    max_poll_seconds: 120
+    estimated_cost: unknown
     model: grok-video-1.5
     capabilities:
       kinds: [video]
@@ -80,10 +107,111 @@ provider_settings:
       returns_cost: true
       may_watermark: false
 
+  dashscope_image:
+    api_key_env: DASHSCOPE_API_KEY
+    region: cn-beijing
+    base_url: "https://dashscope.aliyuncs.com/api/v1"
+    submit_path: "/services/aigc/text2image/image-synthesis"
+    status_path: "/tasks/{task_id}"
+    model: qwen-image
+    size: "1536x864"
+    connect_timeout_seconds: 10
+    read_timeout_seconds: 120
+    poll_interval_seconds: 2
+    max_poll_seconds: 120
+    estimated_cost: unknown
+    request_mapping:
+      model: model
+      prompt: input.prompt
+      size: parameters.size
+      count: parameters.n
+    field_mapping:
+      request_id: request_id
+      task_id: output.task_id
+      status: output.task_status
+      output_urls: output.results
+      actual_cost: usage.cost
+      usage: usage
+      error_code: code
+    capabilities:
+      kinds: [image]
+      aspect_ratios: ["16:9", "9:16", "3:4", "4:3"]
+      resolutions: []
+      max_duration_seconds: null
+      supports_reference_image: false
+      asynchronous: true
+      returns_task_id: true
+      returns_cost: false
+      may_watermark: false
+
+  dashscope_video:
+    api_key_env: DASHSCOPE_API_KEY
+    region: cn-beijing
+    base_url: "https://dashscope.aliyuncs.com/api/v1"
+    submit_path: "/services/aigc/video-generation/video-synthesis"
+    status_path: "/tasks/{task_id}"
+    # Local files require a provider upload endpoint from the user's current docs.
+    upload_path: ""
+    upload_field: file
+    model: wan2.2-i2v-flash
+    connect_timeout_seconds: 10
+    read_timeout_seconds: 120
+    poll_interval_seconds: 2
+    max_poll_seconds: 180
+    estimated_cost: unknown
+    request_mapping:
+      model: model
+      prompt: input.prompt
+      image_url: input.img_url
+      resolution: parameters.resolution
+      duration_seconds: parameters.duration
+    field_mapping:
+      request_id: request_id
+      task_id: output.task_id
+      status: output.task_status
+      output_urls: output.video_url
+      actual_cost: usage.cost
+      usage: usage
+      upload_url: url
+      error_code: code
+    capabilities:
+      kinds: [video]
+      aspect_ratios: ["16:9"]
+      resolutions: ["480P", "720P", "1080P"]
+      max_duration_seconds: 5
+      supports_reference_image: true
+      asynchronous: true
+      returns_task_id: true
+      returns_cost: false
+      may_watermark: false
+
   dashscope_speech:
     api_key_env: DASHSCOPE_API_KEY
-    base_url: ""
-    model: ""
+    region: cn-beijing
+    base_url: "https://dashscope.aliyuncs.com/api/v1"
+    submit_path: "/services/audio/tts-generation/generation"
+    status_path: "/tasks/{task_id}"
+    model: cosyvoice-v3.5-plus
+    connect_timeout_seconds: 10
+    read_timeout_seconds: 120
+    poll_interval_seconds: 2
+    max_poll_seconds: 120
+    estimated_cost: unknown
+    request_mapping:
+      model: model
+      text: input.text
+      voice_id: input.voice
+      rate: parameters.rate
+      pitch: parameters.pitch
+      volume: parameters.volume
+    field_mapping:
+      request_id: request_id
+      task_id: output.task_id
+      status: output.task_status
+      output_urls: output.audio.url
+      actual_cost: usage.cost
+      usage: usage
+      error_code: code
     capabilities:
       kinds: [speech]
       aspect_ratios: []
@@ -97,8 +225,33 @@ provider_settings:
 
   dashscope_asr:
     api_key_env: DASHSCOPE_API_KEY
-    base_url: ""
-    model: ""
+    region: cn-beijing
+    base_url: "https://dashscope.aliyuncs.com/api/v1"
+    submit_path: "/services/audio/asr/transcription"
+    status_path: "/tasks/{task_id}"
+    upload_path: ""
+    upload_field: file
+    model: qwen-audio-3.0-asr-flash
+    connect_timeout_seconds: 10
+    read_timeout_seconds: 120
+    poll_interval_seconds: 2
+    max_poll_seconds: 180
+    estimated_cost: unknown
+    request_mapping:
+      model: model
+      audio_url: input.file_urls
+    field_mapping:
+      request_id: request_id
+      task_id: output.task_id
+      status: output.task_status
+      output_urls: output.results
+      transcript: output.text
+      sentences: output.sentences
+      timestamps: output.timestamps
+      actual_cost: usage.cost
+      usage: usage
+      upload_url: url
+      error_code: code
     capabilities:
       kinds: [asr]
       aspect_ratios: []
@@ -112,8 +265,30 @@ provider_settings:
 
   dashscope_vision:
     api_key_env: DASHSCOPE_API_KEY
-    base_url: ""
-    model: ""
+    region: cn-beijing
+    base_url: "https://dashscope.aliyuncs.com/api/v1"
+    submit_path: "/services/aigc/multimodal-generation/generation"
+    status_path: ""
+    upload_path: ""
+    upload_field: file
+    model: qwen-vl-max
+    connect_timeout_seconds: 10
+    read_timeout_seconds: 120
+    poll_interval_seconds: 2
+    max_poll_seconds: 0
+    estimated_cost: unknown
+    request_mapping:
+      model: model
+      image_url: input.image_url
+      question: input.question
+    field_mapping:
+      request_id: request_id
+      status: output.task_status
+      observed_text: output.text
+      actual_cost: usage.cost
+      usage: usage
+      upload_url: url
+      error_code: code
     capabilities:
       kinds: [vision]
       aspect_ratios: []
@@ -134,6 +309,14 @@ provider_settings:
     submit_path: ""
     status_path: ""
     field_mapping: {}
+    request_mapping: {}
+    upload_path: ""
+    upload_field: file
+    connect_timeout_seconds: 10
+    read_timeout_seconds: 120
+    poll_interval_seconds: 2
+    max_poll_seconds: 0
+    estimated_cost: unknown
     capabilities:
       kinds: [image]
       aspect_ratios: []
@@ -152,6 +335,14 @@ provider_settings:
     submit_path: ""
     status_path: ""
     field_mapping: {}
+    request_mapping: {}
+    upload_path: ""
+    upload_field: file
+    connect_timeout_seconds: 10
+    read_timeout_seconds: 120
+    poll_interval_seconds: 2
+    max_poll_seconds: 0
+    estimated_cost: unknown
     capabilities:
       kinds: [video]
       aspect_ratios: []
