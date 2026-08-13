@@ -1,85 +1,91 @@
 ---
 name: daoist-video-factory
-description: [TODO: Complete and informative explanation of what the skill does and when to use it. Include WHEN to use this skill - specific scenarios, file types, or tasks that trigger it.]
+description: 制作黑金道家治愈系短视频的完整工作流。用于用户希望创建或继续一个道家、国风治愈、人生感悟、识人处世类短视频项目，并需要完成原创选题、口播文案、五镜头分镜、生图、配音、图生视频、成片合成、质量检查与发布包交付时。支持用户自带多米、百炼或自定义供应商 API，并在所有付费节点前强制等待人工确认。
 ---
 
-# Daoist Video Factory
+# 黑金道家视频工厂
 
-## Overview
+把一句创作需求推进为可交付的黑金道家短视频，同时保留人工审美判断和付费控制权。
 
-[TODO: 1-2 sentences explaining what this skill enables]
+## 判断入口
 
-## Structuring This Skill
+先判断用户处于哪一种情况：
 
-[TODO: Choose the structure that best fits this skill's purpose. Common patterns:
+- 新建账号或工作区：读取 `references/workflow.md`、`references/providers.md` 和 `references/safety.md`，完成初始化。
+- 制作新一期：读取项目 `config.yaml`，创建该期 `manifest.yaml`，从文案阶段开始。
+- 继续已有一期：先读取 `manifest.yaml`，从最后一个未完成审核点继续。
+- 查看状态：只汇报阶段、审核状态、费用、任务状态和文件位置，不触发生成。
+- 只处理文案：读取 `references/writing-style.md`。
+- 处理分镜、封面或视觉审核：读取 `references/visual-style.md`。
+- 合成、QA 或交付：读取 `references/qa-and-delivery.md`。
 
-**1. Workflow-Based** (best for sequential processes)
-- Works well when there are clear step-by-step procedures
-- Example: DOCX skill with "Workflow Decision Tree" -> "Reading" -> "Creating" -> "Editing"
-- Structure: ## Overview -> ## Workflow Decision Tree -> ## Step 1 -> ## Step 2...
+不要一次加载无关参考文件。
 
-**2. Task-Based** (best for tool collections)
-- Works well when the skill offers different operations/capabilities
-- Example: PDF skill with "Quick Start" -> "Merge PDFs" -> "Split PDFs" -> "Extract Text"
-- Structure: ## Overview -> ## Quick Start -> ## Task Category 1 -> ## Task Category 2...
+## 核心流程
 
-**3. Reference/Guidelines** (best for standards or specifications)
-- Works well for brand guidelines, coding standards, or requirements
-- Example: Brand styling with "Brand Guidelines" -> "Colors" -> "Typography" -> "Features"
-- Structure: ## Overview -> ## Guidelines -> ## Specifications -> ## Usage...
+严格按以下顺序推进：
 
-**4. Capabilities-Based** (best for integrated systems)
-- Works well when the skill provides multiple interrelated features
-- Example: Product Management with "Core Capabilities" -> numbered capability list
-- Structure: ## Overview -> ## Core Capabilities -> ### 1. Feature -> ### 2. Feature...
+1. 初始化账号配置、供应商、预算和交付目录。
+2. 选择原创主题，完成口播稿和五镜头分镜。
+3. 等待用户确认文案与分镜。
+4. 展示生图预计费用，获得明确批准后生成分镜图。
+5. 用五宫格或等价总览让用户审核图片。
+6. 展示 TTS 预计费用，获得批准后合成人声并让用户试听。
+7. 展示逐镜视频预计费用，获得批准后逐镜生成和审核。
+8. 所有镜头通过后在本地合成成片并执行完整 QA。
+9. 用户审片通过后生成两种封面和发布信息。
+10. 只输出交付包，不自动发布。
 
-Patterns can be mixed and matched as needed. Most skills combine patterns (e.g., start with task-based, add workflow for complex operations).
+## 每次执行前
 
-Delete this entire "Structuring This Skill" section when done - it's just guidance.]
+必须先完成：
 
-## [TODO: Replace with the first main section based on chosen structure]
+1. 读取项目 `config.yaml` 和本期 `manifest.yaml`；首次初始化先创建这两个文件再执行后续动作。
+2. 确认当前阶段允许目标动作。
+3. 检查对应审核节点已经批准。
+4. 检查供应商支持计划画幅、分辨率和时长。
+5. 检查必需环境变量是否已配置，但只报告 `configured` 或 `missing`。
+6. 计算或展示预计费用；费用未知也必须让用户单独确认。
+7. 确认本次输出不会覆盖 approved 文件或正式交付包。
 
-[TODO: Add content here. See examples in existing skills:
-- Code samples for technical skills
-- Decision trees for complex workflows
-- Concrete examples with realistic user requests
-- References to scripts/templates/references as needed]
+## 付费和失败规则
 
-## Resources (optional)
+- 没有当前对话中的明确批准，不调用付费接口；付费阶段不得跳过任何上游人工确认。
+- 不把一次批准扩展为后续所有批次的永久授权。
+- 生成失败时记录错误，不自动重试。
+- 某一镜不合格时只返回该镜，不重烧已批准镜头。
+- 不擅自切换供应商、模型、分辨率、声音或 BGM。
+- 不为了通过 QA 修改用户已经批准的创作内容。
 
-Create only the resource directories this skill actually needs. Delete this section if no resources are required.
+## 视觉与内容边界
 
-### scripts/
-Executable code (Python/Bash/etc.) that can be run directly to perform specific operations.
+- 学习黑金道家视频为何有效，不复制既有账号原文、声音、人物、构图或品牌。
+- 使用用户自己的账号名、印章、声音和合法 BGM。
+- 图片或视频需要理解时调用可用视觉工具；没有视觉结果时不要猜测素材内容。
+- 源图保持 16:9。封面按 3:4 与 4:3 分别生成，并逐字 OCR 验证标题和用户提供的小字。
+- 合成参数改变后重新执行完整 QA。
 
-**Examples from other skills:**
-- PDF skill: `fill_fillable_fields.py`, `extract_form_field_info.py` - utilities for PDF manipulation
-- DOCX skill: `document.py`, `utilities.py` - Python modules for document processing
+## 状态与交付
 
-**Appropriate for:** Python scripts, shell scripts, or any executable code that performs automation, data processing, or specific operations.
+把任务 ID、状态、估算或实际费用、输出、错误和用户决定写入 manifest。恢复项目时复用已经成功并批准的产物。
 
-**Note:** Scripts may be executed without loading into context, but can still be read by Codex for patching or environment adjustments.
+交付目录固定包含：
 
-### references/
-Documentation and reference material intended to be loaded into context to inform Codex's process and thinking.
+- `视频.mp4`
+- `封面-3x4.png`
+- `封面-4x3.png`
+- `发布信息.md`
 
-**Examples from other skills:**
-- Product management: `communication.md`, `context_building.md` - detailed workflow guides
-- BigQuery: API reference documentation and query examples
-- Finance: Schema documentation, company policies
+保护 approved 资产、manifest 和最终交付包。清理被否决或被取代的大文件前先列清单并获得确认。
 
-**Appropriate for:** In-depth documentation, API references, database schemas, comprehensive guides, or any detailed information that Codex should reference while working.
+## 脚本入口
 
-### assets/
-Files not intended to be loaded into context, but rather used within the output Codex produces.
+- 初始化：`scripts/init_project.py`
+- 新建、查看和审核一期：`scripts/episode.py`
+- 受保护的供应商调用：`scripts/generate.py`
+- 字幕：`scripts/build_subtitles.py`
+- 合成：`scripts/compose_video.py`
+- QA：`scripts/qa_video.py`
+- 交付：`scripts/package_delivery.py`
 
-**Examples from other skills:**
-- Brand styling: PowerPoint template files (.pptx), logo files
-- Frontend builder: HTML/React boilerplate project directories
-- Typography: Font files (.ttf, .woff2)
-
-**Appropriate for:** Templates, boilerplate code, document templates, images, icons, fonts, or any files meant to be copied or used in the final output.
-
----
-
-**Not every skill requires all three types of resources.**
+先运行对应脚本的 `--help` 查看参数，不猜测命令格式。
