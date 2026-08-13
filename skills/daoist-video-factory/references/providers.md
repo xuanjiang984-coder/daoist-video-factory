@@ -75,7 +75,7 @@ cost: estimated amount, actual amount, and currency when known
 error: sanitized code and message, only when failed or canceled
 ```
 
-将供应商的排队、处理中、完成、失败和取消状态映射到上述 `state`。异步请求必须保存其 `provider_task_id`，并只用该标识查询同一供应商的状态。未知状态、缺少必要输出、无效成本字段或未净化的错误均视为失败；保留原始响应在供应商边界之外。即使结果标记为可重试，工作流也不得自动再次提交。
+将供应商的排队、处理中、完成、失败和取消状态映射到上述 `state`。异步请求必须保存其 `provider_task_id`，并只用该标识查询同一供应商的状态。未知状态、缺少必要输出、无效成本字段或未净化的错误均视为失败；不得在供应商边界之外保留或暴露原始响应，只向调用方返回规范化结果。即使结果标记为可重试，工作流也不得自动再次提交。
 
 ## 费用规则
 
