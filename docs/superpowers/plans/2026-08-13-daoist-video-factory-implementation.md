@@ -18,7 +18,7 @@
 - 任何付费调用前必须检查审核状态、供应商能力和预算；失败不得自动重试。
 - 禁止公开密钥、voice ID、克隆样本、商业音乐、既有账号品牌资产、对标原始素材、真实任务记录和本机绝对路径。
 - approved 资产、manifest 和最终交付包不得被自动删除。
-- 用户已明确当前阶段不测试：不创建 `tests/`，不运行真实 API、付费冒烟、功能测试或跨环境验证；初版不得宣称已经验证可用。
+- 用户已明确当前阶段不测试：不创建 `tests/`，不运行真实 API、付费冒烟、功能测试或跨环境验证；公开文档不添加“未验证初版”标签，也不得虚构测试通过结论。
 - 当前阶段允许的检查仅限文件审阅、`git diff --check` 和提交范围核对。
 
 ---
@@ -146,7 +146,7 @@ Copyright (c) 2026 Jiangxuan
 
 - [ ] **Step 4: 创建 README 初始结构**
 
-README 依次包含：项目定位、核心能力、非目标、安装方式、首次配置、每期流程、供应商支持、安全边界、未验证声明和许可证。安装示例同时提供自然语言方式与手动复制方式：
+README 依次包含：项目定位、核心能力、非目标、安装方式、首次配置、每期流程、供应商支持、安全边界和许可证。安装示例同时提供自然语言方式与手动复制方式：
 
 ```text
 请安装 GitHub 仓库中的 skills/daoist-video-factory Skill。
@@ -156,7 +156,7 @@ README 依次包含：项目定位、核心能力、非目标、安装方式、�
 cp -R skills/daoist-video-factory "${CODEX_HOME:-$HOME/.codex}/skills/"
 ```
 
-README 明确写出：当前版本未完成跨环境或真实 API 验证，使用付费服务前由用户自行确认价格与供应商条款。
+README 明确写出：使用付费服务前由用户自行确认价格、模型能力、素材授权与供应商条款；不添加“未验证初版”标签，也不写任何测试通过声明。
 
 - [ ] **Step 5: 只提交仓库基础文件**
 
@@ -876,7 +876,7 @@ python3 scripts/package_delivery.py cleanup-list --manifest PATH
 
 - [ ] **Step 4: 完成 README 使用路径**
 
-README 给出从安装、初始化、配置、创建一期、审核、生成、合成、QA 到交付的完整命令顺序。每个付费命令前插入醒目的人工确认说明；明确第一版不自动发布、不自动删除、不保证跨环境可用。
+README 给出从安装、初始化、配置、创建一期、审核、生成、合成、QA 到交付的完整命令顺序。每个付费命令前插入醒目的人工确认说明；明确第一版不自动发布、不自动删除。
 
 - [ ] **Step 5: 完成示例对话**
 
@@ -892,41 +892,32 @@ git commit -m "feat: add delivery packaging workflow"
 
 ---
 
-### Task 11: 当前阶段收尾与未验证标记
+### Task 11: 当前阶段提交范围收尾
 
 **Files:**
 - Modify: `README.md`
 - Modify: `skills/daoist-video-factory/SKILL.md`
-- Create: `docs/release-readiness.md`
 
 **Interfaces:**
 - Consumes: Tasks 1–10 的全部产物。
-- Produces: 明确标记为未测试初版的本地开源仓库，不推送 GitHub。
+- Produces: 不含私有文件、不虚构测试结论的本地开源仓库，不推送 GitHub。
 
 - [ ] **Step 1: 做提交范围审阅**
 
 只查看 `git status --short`、`git log --oneline` 和 staged diff。确认 `.DS_Store`、`.env.local`、媒体文件、state、productions 和私有路径没有进入提交；不运行功能测试或 API 调用。
 
-- [ ] **Step 2: 写入发布准备清单**
+- [ ] **Step 2: 对齐公开文案**
 
-`docs/release-readiness.md` 明确记录当前未执行的验证项：Skill 官方校验、密钥扫描、绝对路径扫描、单元测试、mock 全流程、真实多米/百炼冒烟、全新 Agent 安装、跨环境验证和成片视觉验收。该文件只描述事实，不把任何项目标记为通过。
+README 和 SKILL 不添加“未验证初版”标签，不出现“测试通过”“已验证所有厂商”“开箱即用适用于所有环境”等未经事实支持的表述。保留真实的付费确认、供应商能力检查、素材授权和密钥保护规则。
 
-- [ ] **Step 3: 确认未验证声明一致**
-
-README 与 SKILL 都使用一致表述：
-
-```text
-当前版本为未验证初版。尚未完成真实 API、跨环境与完整生产流程测试；在调用付费服务前，请核对供应商文档、价格、能力和授权条款。
-```
-
-- [ ] **Step 4: 提交收尾文档**
+- [ ] **Step 3: 提交收尾文档**
 
 ```bash
-git add README.md skills/daoist-video-factory/SKILL.md docs/release-readiness.md
+git add README.md skills/daoist-video-factory/SKILL.md
 git diff --cached --check
-git commit -m "docs: mark initial release validation status"
+git commit -m "docs: finalize public skill guidance"
 ```
 
-- [ ] **Step 5: 停在本地仓库**
+- [ ] **Step 4: 停在本地仓库**
 
-不创建 GitHub 远端、不推送、不发布 release。向用户汇报本地提交、未跟踪文件和所有未验证项，等待用户决定何时进入测试与公开发布阶段。
+不创建 GitHub 远端、不推送、不发布 release。向用户汇报本地提交与未跟踪文件，由用户自行提交到 GitHub。
