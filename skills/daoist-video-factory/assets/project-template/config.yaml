@@ -13,6 +13,16 @@ video:
   resolution: "720P"
   duration_seconds: 40
   shot_count: 5
+  output_spec:
+    width: 1280
+    height: 720
+    aspect_ratio: "16:9"
+    target_duration_seconds: 40
+    allowed_duration_deviation_seconds: 2
+    fps: 30
+    video_codec: h264
+    audio_codec: aac
+    audio_track_count: 1
 
 audio:
   voice_id: ""
@@ -41,7 +51,11 @@ provider_settings:
     size: "1536x864"
     n: 1
     capabilities:
+      kinds: [image]
       aspect_ratios: ["16:9", "9:16", "3:4", "4:3"]
+      resolutions: []
+      max_duration_seconds: null
+      supports_reference_image: false
       asynchronous: true
       returns_task_id: true
       returns_cost: true
@@ -56,6 +70,7 @@ provider_settings:
     field_mapping: {}
     model: grok-video-1.5
     capabilities:
+      kinds: [video]
       aspect_ratios: ["16:9"]
       resolutions: ["720P"]
       max_duration_seconds: 5
@@ -70,32 +85,78 @@ provider_settings:
     base_url: ""
     model: ""
     capabilities:
-      returns_cost: true
+      kinds: [speech]
+      aspect_ratios: []
+      resolutions: []
+      max_duration_seconds: null
+      supports_reference_image: false
+      asynchronous: false
+      returns_task_id: false
+      returns_cost: false
+      may_watermark: false
 
   dashscope_asr:
     api_key_env: DASHSCOPE_API_KEY
     base_url: ""
     model: ""
     capabilities:
-      returns_cost: true
+      kinds: [asr]
+      aspect_ratios: []
+      resolutions: []
+      max_duration_seconds: null
+      supports_reference_image: false
+      asynchronous: false
+      returns_task_id: false
+      returns_cost: false
+      may_watermark: false
 
   dashscope_vision:
     api_key_env: DASHSCOPE_API_KEY
     base_url: ""
     model: ""
     capabilities:
-      returns_cost: true
+      kinds: [vision]
+      aspect_ratios: []
+      resolutions: []
+      max_duration_seconds: null
+      supports_reference_image: false
+      asynchronous: false
+      returns_task_id: false
+      returns_cost: false
+      may_watermark: false
 
   custom_image:
     api_key_env: CUSTOM_IMAGE_API_KEY
     base_url: ""
+    model: ""
     submit_path: ""
     status_path: ""
     field_mapping: {}
+    capabilities:
+      kinds: [image]
+      aspect_ratios: []
+      resolutions: []
+      max_duration_seconds: null
+      supports_reference_image: false
+      asynchronous: false
+      returns_task_id: false
+      returns_cost: false
+      may_watermark: false
 
   custom_video:
     api_key_env: CUSTOM_VIDEO_API_KEY
     base_url: ""
+    model: ""
     submit_path: ""
     status_path: ""
     field_mapping: {}
+    capabilities:
+      kinds: [video]
+      aspect_ratios: []
+      resolutions: []
+      max_duration_seconds: null
+      supports_reference_image: false
+      asynchronous: false
+      returns_task_id: false
+      returns_cost: false
+      may_watermark: false

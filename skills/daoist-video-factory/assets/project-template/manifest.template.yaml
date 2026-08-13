@@ -41,6 +41,16 @@ approvals:
     note: ""
     at: null
 providers: {}
+approved_output_spec:
+  width: 1280
+  height: 720
+  aspect_ratio: "16:9"
+  target_duration_seconds: 40
+  allowed_duration_deviation_seconds: 2
+  fps: 30
+  video_codec: h264
+  audio_codec: aac
+  audio_track_count: 1
 budget:
   currency: CNY
   limit: 10.0
