@@ -35,6 +35,7 @@ REQUIRED_APPROVAL_GATES = frozenset(
         "final_review",
     }
 )
+APPROVAL_STATUSES = frozenset({"pending", "approved"})
 
 
 def load_manifest(path: Path) -> Manifest:
@@ -117,8 +118,10 @@ def mark_approval(manifest: Manifest, gate: str, actor: str, note: str) -> Manif
     if not isinstance(approvals, dict):
         raise ValueError("manifest.approvals 必须是映射")
     normalized_gate = _normalized_required(gate, "审核节点")
-    if normalized_gate not in approvals:
+    if normalized_gate not in REQUIRED_APPROVAL_GATES:
         raise ValueError(f"未知审核节点: {normalized_gate}")
+    if normalized_gate not in approvals:
+        raise ValueError(f"manifest.approvals 缺少审核节点: {normalized_gate}")
     normalized_actor = _normalized_required(actor, "审核人")
     normalized_note = _normalized_required(note, "审核说明")
     history = manifest.raw.get("history")
@@ -159,19 +162,53 @@ def _timestamp() -> str:
 
 
 def _validate_manifest_schema(raw: dict[str, Any]) -> None:
+    _validate_schema_version(raw)
     episode = _require_mapping(raw, "episode", "manifest.yaml")
     _require_stage(raw)
     approvals = _require_mapping(raw, "approvals", "manifest.yaml")
-    _require_mapping(raw, "providers", "manifest.yaml")
-    _require_mapping(raw, "budget", "manifest.yaml")
+    providers = _require_mapping(raw, "providers", "manifest.yaml")
+    budget = _require_mapping(raw, "budget", "manifest.yaml")
     _require_list(raw, "tasks", "manifest.yaml")
     _require_list(raw, "assets", "manifest.yaml")
-    _require_mapping(raw, "qa", "manifest.yaml")
-    _require_mapping(raw, "delivery", "manifest.yaml")
+    qa = _require_mapping(raw, "qa", "manifest.yaml")
+    delivery = _require_mapping(raw, "delivery", "manifest.yaml")
     _require_list(raw, "history", "manifest.yaml")
     _validate_output_spec(raw.get("approved_output_spec"))
     _validate_episode(episode)
     _validate_approvals(approvals)
+    _validate_providers(providers)
+    _validate_fields(
+        budget,
+        {"currency": str, "limit": (int, float), "spent": (int, float)},
+        "manifest.yaml 字段 budget",
+    )
+    _validate_fields(
+        qa,
+        {
+            "spec": str,
+            "freeze_detection": str,
+            "ocr": str,
+            "narration_duration": str,
+            "bgm": str,
+            "passed": bool,
+        },
+        "manifest.yaml 字段 qa",
+    )
+    _validate_fields(
+        delivery,
+        {"status": str, "directory": str},
+        "manifest.yaml 字段 delivery",
+    )
+
+
+def _validate_schema_version(raw: dict[str, Any]) -> None:
+    if "schema_version" not in raw:
+        raise ValueError("manifest.yaml 缺少字段: schema_version")
+    schema_version = raw["schema_version"]
+    if isinstance(schema_version, bool) or not isinstance(schema_version, int):
+        raise ValueError("manifest.yaml 字段 schema_version 类型无效")
+    if schema_version != 1:
+        raise ValueError(f"不支持的 manifest schema_version: {schema_version}")
 
 
 def _require_stage(raw: dict[str, Any]) -> None:
@@ -217,6 +254,10 @@ def _validate_approvals(approvals: dict[str, Any]) -> None:
     if missing_gates:
         gates = ", ".join(sorted(missing_gates))
         raise ValueError(f"manifest.yaml 字段 approvals 缺少审核节点: {gates}")
+    unknown_gates = set(approvals).difference(REQUIRED_APPROVAL_GATES)
+    if unknown_gates:
+        gates = ", ".join(sorted(str(gate) for gate in unknown_gates))
+        raise ValueError(f"manifest.yaml 字段 approvals 包含未知审核节点: {gates}")
     for gate, record in approvals.items():
         if not isinstance(gate, str):
             raise ValueError("manifest.yaml 字段 approvals 的审核节点名称必须是文本")
@@ -225,14 +266,29 @@ def _validate_approvals(approvals: dict[str, Any]) -> None:
         for field_name in ("status", "actor", "note", "at"):
             if field_name not in record:
                 raise ValueError(f"manifest.yaml 审核节点 {gate} 缺少字段: {field_name}")
-        if not isinstance(record["status"], str):
+        status = record["status"]
+        if not isinstance(status, str):
             raise ValueError(f"manifest.yaml 审核节点 {gate}.status 类型无效")
+        if status not in APPROVAL_STATUSES:
+            raise ValueError(f"manifest.yaml 审核节点 {gate}.status 值无效")
         if not isinstance(record["actor"], str):
             raise ValueError(f"manifest.yaml 审核节点 {gate}.actor 类型无效")
         if not isinstance(record["note"], str):
             raise ValueError(f"manifest.yaml 审核节点 {gate}.note 类型无效")
         if record["at"] is not None and not isinstance(record["at"], str):
             raise ValueError(f"manifest.yaml 审核节点 {gate}.at 类型无效")
+        if status == "approved":
+            _normalized_required(record["actor"], f"manifest.yaml 审核节点 {gate}.actor")
+            _normalized_required(record["note"], f"manifest.yaml 审核节点 {gate}.note")
+            _validate_timestamp(record["at"], f"manifest.yaml 审核节点 {gate}.at")
+
+
+def _validate_providers(providers: dict[str, Any]) -> None:
+    for provider_name, record in providers.items():
+        if not isinstance(provider_name, str):
+            raise ValueError("manifest.yaml 字段 providers 的名称必须是文本")
+        if not isinstance(record, dict):
+            raise ValueError(f"manifest.yaml provider {provider_name} 必须是映射")
 
 
 def _validate_output_spec(value: Any) -> None:
@@ -265,3 +321,33 @@ def _normalized_required(value: str, field_name: str) -> str:
     if not normalized:
         raise ValueError(f"{field_name} 不得为空")
     return normalized
+
+
+def _validate_timestamp(value: Any, location: str) -> None:
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"{location} 必须是非空时间戳")
+    if "T" not in value:
+        raise ValueError(f"{location} 必须是 ISO 8601 时间戳")
+    try:
+        datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError as error:
+        raise ValueError(f"{location} 必须是 ISO 8601 时间戳") from error
+
+
+def _validate_fields(
+    mapping: dict[str, Any],
+    required_types: dict[str, type | tuple[type, ...]],
+    location: str,
+) -> None:
+    for name, expected_type in required_types.items():
+        if name not in mapping:
+            raise ValueError(f"{location} 缺少字段: {name}")
+        if not _matches_type(mapping[name], expected_type):
+            raise ValueError(f"{location} 字段 {name} 类型无效")
+
+
+def _matches_type(value: Any, expected_type: type | tuple[type, ...]) -> bool:
+    expected_types = expected_type if isinstance(expected_type, tuple) else (expected_type,)
+    if isinstance(value, bool) and bool not in expected_types:
+        return False
+    return isinstance(value, expected_type)
