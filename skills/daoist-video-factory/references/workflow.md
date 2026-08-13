@@ -59,10 +59,12 @@ initialized
 | storyboard_review | 五镜头表、图片与运动提示词 | 付费生图 |
 | images_review | 五宫格、规格与视觉检查 | TTS |
 | voice_review | 完整试听、时长 | 图生视频 |
-| videos_review | 每镜视频和任务费用 | 合成 |
-| final_review | 成片、QA 报告、封面 | 交付 |
+| videos_review | 每镜视频和任务费用 | 合成、QA 与封面付费确认 |
+| final_review | 成片、QA 报告、两种封面及其 OCR/视觉审核结果、发布信息 | 交付 |
 
 批准记录必须包含 `status`、`actor`、`note` 和 UTC 时间。
+
+封面属于付费生成：在 `videos_review` 已批准、成片 QA 完成后，先展示封面数量、规格和预计费用并获得当前批准，再生成两种封面、完成 OCR 与视觉审核，最后进入 `final_review`。不得以成片批准代替封面付费批准，也不得在 `final_review` 批准前打包。
 
 ## 每期目录命名
 

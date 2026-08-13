@@ -52,6 +52,31 @@ providers:
 - 不把认证头、密钥或原始二进制响应写入日志。
 - 非 2xx 响应只记录一次失败，不自动重试。
 
+### 统一适配器契约
+
+所有适配器都接收同一种规范化请求，并返回同一种规范化结果；脚本不得依赖某个供应商的原始字段。
+
+请求至少包含：
+
+```text
+operation: image | video | speech | asr | vision
+inputs: local paths or HTTPS URLs
+spec: model, ratio, resolution, duration, and operation-specific options
+budget: currency and estimated-cost limit
+```
+
+提交或查询结果至少包含：
+
+```text
+state: submitted | running | succeeded | failed | canceled
+provider_task_id: opaque provider identifier, when asynchronous
+outputs: approved local paths or HTTPS URLs, only when succeeded
+cost: estimated amount, actual amount, and currency when known
+error: sanitized code and message, only when failed or canceled
+```
+
+将供应商的排队、处理中、完成、失败和取消状态映射到上述 `state`。异步请求必须保存其 `provider_task_id`，并只用该标识查询同一供应商的状态。未知状态、缺少必要输出、无效成本字段或未净化的错误均视为失败；保留原始响应在供应商边界之外。即使结果标记为可重试，工作流也不得自动再次提交。
+
 ## 费用规则
 
 - 适配器返回费用时记录实际费用。
