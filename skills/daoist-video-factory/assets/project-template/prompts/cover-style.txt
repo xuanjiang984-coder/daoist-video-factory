@@ -1,0 +1,7 @@
+Create two cover layouts from the same visual language: 3:4 at 1152x1536 and
+4:3 at 1536x1152. Use a black-and-gold Taoist-robed figure, a round moon, and
+restrained luminous golden line art on a deep dark background. Reserve space
+for a vertical white calligraphy cover phrase and a small user-provided line at
+the bottom. Keep the subject clear, the composition sparse, and all text away
+from platform UI edges. After generation, verify every displayed character with
+the configured visual tool. Do not use a logo, watermark, or fixed account name.

@@ -1,0 +1,101 @@
+# Copy this file into a user project, then fill in the account and provider settings.
+project:
+  name: ""
+  output_dir: output
+
+brand:
+  account_name: ""
+  seal_text: ""
+  intro: ""
+
+video:
+  aspect_ratio: "16:9"
+  resolution: "720P"
+  duration_seconds: 40
+  shot_count: 5
+
+audio:
+  voice_id: ""
+  bgm_path: ""
+  bgm_volume: 0.18
+
+budget:
+  currency: CNY
+  per_episode: 10.0
+
+providers:
+  image: duomi-image
+  video: duomi-video
+  speech: dashscope-speech
+  asr: dashscope-asr
+  vision: dashscope-vision
+
+# Provider credentials are read only from the named environment variables.
+provider_settings:
+  duomi_image:
+    api_key_env: DUOMI_API_KEY
+    base_url: "https://duomiapi.com"
+    submit_path: "/v1/images/generations"
+    status_path: "/v1/tasks/{task_id}"
+    model: gpt-image-2
+    size: "1536x864"
+    n: 1
+    capabilities:
+      aspect_ratios: ["16:9", "9:16", "3:4", "4:3"]
+      asynchronous: true
+      returns_task_id: true
+      returns_cost: true
+      may_watermark: false
+
+  duomi_video:
+    api_key_env: DUOMI_API_KEY
+    # Fill these fields from the user's own provider documentation before use.
+    base_url: ""
+    submit_path: ""
+    status_path: ""
+    field_mapping: {}
+    model: grok-video-1.5
+    capabilities:
+      aspect_ratios: ["16:9"]
+      resolutions: ["720P"]
+      max_duration_seconds: 5
+      supports_reference_image: true
+      asynchronous: true
+      returns_task_id: true
+      returns_cost: true
+      may_watermark: false
+
+  dashscope_speech:
+    api_key_env: DASHSCOPE_API_KEY
+    base_url: ""
+    model: ""
+    capabilities:
+      returns_cost: true
+
+  dashscope_asr:
+    api_key_env: DASHSCOPE_API_KEY
+    base_url: ""
+    model: ""
+    capabilities:
+      returns_cost: true
+
+  dashscope_vision:
+    api_key_env: DASHSCOPE_API_KEY
+    base_url: ""
+    model: ""
+    capabilities:
+      returns_cost: true
+
+  custom_image:
+    api_key_env: CUSTOM_IMAGE_API_KEY
+    base_url: ""
+    submit_path: ""
+    status_path: ""
+    field_mapping: {}
+
+  custom_video:
+    api_key_env: CUSTOM_VIDEO_API_KEY
+    base_url: ""
+    submit_path: ""
+    status_path: ""
+    field_mapping: {}

@@ -1,0 +1,60 @@
+schema_version: 1
+episode:
+  number: 0
+  title: ""
+  slug: ""
+stage: initialized
+approvals:
+  script_review:
+    status: pending
+    actor: ""
+    note: ""
+    at: null
+  storyboard_review:
+    status: pending
+    actor: ""
+    note: ""
+    at: null
+  images_review:
+    status: pending
+    actor: ""
+    note: ""
+    at: null
+  voice_review:
+    status: pending
+    actor: ""
+    note: ""
+    at: null
+  videos_review:
+    status: pending
+    actor: ""
+    note: ""
+    at: null
+  cover_generation:
+    status: pending
+    actor: ""
+    note: ""
+    at: null
+  final_review:
+    status: pending
+    actor: ""
+    note: ""
+    at: null
+providers: {}
+budget:
+  currency: CNY
+  limit: 10.0
+  spent: 0.0
+tasks: []
+assets: []
+qa:
+  spec: pending
+  freeze_detection: pending
+  ocr: pending
+  narration_duration: pending
+  bgm: pending
+  passed: false
+delivery:
+  status: pending
+  directory: ""
+history: []
