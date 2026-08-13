@@ -1,0 +1,4 @@
+interface:
+  display_name: "黑金道家视频工厂"
+  short_description: "从原创选题文案到成片交付的黑金道家短视频制作工作流"
+  default_prompt: "用黑金道家视频工厂为我创建一期原创视频，并在每个付费节点前等待确认。"
