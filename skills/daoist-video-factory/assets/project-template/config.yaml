@@ -125,6 +125,8 @@ provider_settings:
       returns_cost: false
       may_watermark: false
 
+  # Resolve every null custom capability from provider documentation before
+  # selecting this provider for generation.
   custom_image:
     api_key_env: CUSTOM_IMAGE_API_KEY
     base_url: ""
@@ -137,11 +139,11 @@ provider_settings:
       aspect_ratios: []
       resolutions: []
       max_duration_seconds: null
-      supports_reference_image: false
-      asynchronous: false
-      returns_task_id: false
-      returns_cost: false
-      may_watermark: false
+      supports_reference_image: null
+      asynchronous: null
+      returns_task_id: null
+      returns_cost: null
+      may_watermark: null
 
   custom_video:
     api_key_env: CUSTOM_VIDEO_API_KEY
@@ -155,8 +157,8 @@ provider_settings:
       aspect_ratios: []
       resolutions: []
       max_duration_seconds: null
-      supports_reference_image: false
-      asynchronous: false
-      returns_task_id: false
-      returns_cost: false
-      may_watermark: false
+      supports_reference_image: null
+      asynchronous: null
+      returns_task_id: null
+      returns_cost: null
+      may_watermark: null
