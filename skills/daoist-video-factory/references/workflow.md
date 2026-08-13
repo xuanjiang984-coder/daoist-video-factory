@@ -77,3 +77,48 @@ initialized
 3. 复用 approved 资产和成功任务。
 4. 未经确认不继续付费动作。
 5. manifest 与文件系统冲突时停止并说明差异。
+
+## CLI 命令路径
+
+以 Skill 目录为当前目录，首次初始化：
+
+```bash
+python3 scripts/init_project.py --project-dir <PROJECT> --account-name <NAME> --seal-text <TEXT>
+python3 scripts/episode.py new --project-dir <PROJECT> --title <TITLE>
+python3 scripts/episode.py status --manifest <MANIFEST>
+```
+
+审核和推进必须分开执行。`approve` 只修改指定审核点；`advance` 只允许状态机中的相邻向前转换：
+
+```bash
+python3 scripts/episode.py approve --manifest <MANIFEST> --gate script_review --actor <USER> --note <NOTE>
+python3 scripts/episode.py advance --manifest <MANIFEST> --target storyboard_review --actor <USER> --note <NOTE>
+```
+
+## 付费生成命令
+
+以下每一条命令都是一次独立供应商调用。Agent 必须先在当前对话展示计划和预计费用，获得清晰批准并记录对应审核点后才能执行。费用未写入项目 `pricing` 时，用 `--estimated-cost` 传入已展示并批准的本次估算；不得把未知费用当作零元。
+
+```bash
+python3 scripts/generate.py image --manifest <MANIFEST> --purpose shot --shot shot-01 --prompt-file <PROMPT> --estimated-cost <COST>
+python3 scripts/generate.py image --manifest <MANIFEST> --purpose cover --aspect-ratio 3:4 --prompt-file <PROMPT> --estimated-cost <COST>
+python3 scripts/generate.py image --manifest <MANIFEST> --purpose cover --aspect-ratio 4:3 --prompt-file <PROMPT> --estimated-cost <COST>
+python3 scripts/generate.py video --manifest <MANIFEST> --shot shot-01 --image <IMAGE> --prompt-file <PROMPT> --estimated-cost <COST>
+python3 scripts/generate.py speech --manifest <MANIFEST> --text-file <SCRIPT> --estimated-cost <COST>
+python3 scripts/generate.py asr --manifest <MANIFEST> --audio <AUDIO> --estimated-cost <COST>
+python3 scripts/generate.py vision --manifest <MANIFEST> --image <IMAGE> --question-file <QUESTION> --estimated-cost <COST>
+```
+
+脚本在调用前依次检查审核点、供应商能力和预算；每次最多执行一次供应商方法，得到结果后立即原子写入 manifest。失败不循环重试，不自动换供应商或降规格。
+
+## 本地合成、QA 与交付
+
+```bash
+python3 scripts/build_subtitles.py --manifest <MANIFEST> --asr-json <ASR_JSON> --output subtitles/subtitles.ass
+python3 scripts/compose_video.py --manifest <MANIFEST> --output video/final/draft.mp4
+python3 scripts/qa_video.py --manifest <MANIFEST> --video <VIDEO> --report qa/report.json
+python3 scripts/package_delivery.py build --manifest <MANIFEST> --delivery-root <DELIVERY_ROOT>
+python3 scripts/package_delivery.py cleanup-list --manifest <MANIFEST>
+```
+
+字幕命令只使用 ASR 真实时间戳，无时间戳即停止。合成命令不覆盖 approved 资产。QA 中任一必需证据缺失都会得到 `passed=false`，且不自动推进状态。

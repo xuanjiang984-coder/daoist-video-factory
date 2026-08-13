@@ -1,65 +1,103 @@
 # 黑金道家视频工厂
 
-`daoist-video-factory` 是一套可由 AI Agent 安装和执行的开源 Skill，用于制作 30–60 秒、默认五镜头、16:9 的黑金道家治愈系短视频。
-
-它固定原创文案结构、黑金视觉方向、人工审核节点、成本护栏、成片 QA 和交付规范，同时允许用户替换生图、图生视频、TTS、ASR 与视觉理解供应商。
-
-## 核心能力
-
-- 原创选题、口播文案和五镜头分镜。
-- 黑底金线、道袍人物、圆月与东方留白的统一视觉配方。
-- 多米、百炼参考适配器与自定义 HTTP 适配模板。
-- 文案、分镜图、人声和逐镜视频四类人工确认节点。
-- 基于 `manifest.yaml` 的中断恢复、成本和版本记录。
-- ffmpeg 合成、ffprobe 规格检查、定格检测与 OCR 验字。
-- 视频、3:4 封面、4:3 封面和发布信息的标准交付包。
+`daoist-video-factory` 是一套可由 AI Agent 安装和执行的开源 Skill，用于制作 30–60 秒、默认五镜头、16:9 的黑金国风治愈系短视频。它保留原创文案、人工审核、成本护栏、中断恢复、本地合成、完整 QA 和标准交付包。
 
 ## 安装
 
-把本仓库 URL 交给支持 GitHub Skill 安装的 AI Agent，并告诉它：
+把本仓库 URL 交给支持 GitHub Skill 安装的 AI Agent，并说：
 
 ```text
 请安装这个仓库中的 skills/daoist-video-factory Skill。
 ```
 
-也可以手动复制：
+也可将 `skills/daoist-video-factory/` 整个复制到 Agent 的 Skill 目录。安装 Python 依赖，并确认本机可调用 `ffmpeg` 和 `ffprobe`：
 
 ```bash
-cp -R skills/daoist-video-factory "${CODEX_HOME:-$HOME/.codex}/skills/"
+python3 -m pip install -r scripts/requirements.txt
+ffmpeg -version
+ffprobe -version
 ```
 
-安装后可直接请求：
+## 从初始化到交付
 
-```text
-用黑金道家视频工厂帮我创建一期原创视频，并在每个付费节点前等待确认。
+以 Skill 目录为当前目录，用以下顺序建立用户项目：
+
+```bash
+python3 scripts/init_project.py --project-dir <PROJECT> --account-name <NAME> --seal-text <TEXT>
 ```
 
-## 工作方式
+编辑 `<PROJECT>/config.yaml`，填写账号简介、供应商、预算、音色、BGM、字体和免责声明。密钥只放在 `<PROJECT>/.env.local` 或进程环境，不写入 config、manifest、日志或对话。多米视频等未提供公开固定端点的适配器，首次使用前须按用户自己的控制台/API 文档填写空配置；不得猜测私有端点或能力。
 
-```text
-初始化账号与供应商
-  -> 原创选题和文案
-  -> 五镜头分镜
-  -> 生成并审核分镜图
-  -> 合成并试听人声
-  -> 逐镜生成并审核视频
-  -> 合成与完整 QA
-  -> 封面和发布包
+新建一期并查看状态：
+
+```bash
+python3 scripts/episode.py new --project-dir <PROJECT> --title <TITLE>
+python3 scripts/episode.py status --manifest <MANIFEST>
 ```
 
-第一版只生成交付包，不自动登录或发布到抖音、视频号等平台。
+在 Agent 展示完整文案后，用户明确批准，再记录审核并按状态机推进：
 
-## 配置原则
+```bash
+python3 scripts/episode.py approve --manifest <MANIFEST> --gate script_review --actor <USER> --note <NOTE>
+python3 scripts/episode.py advance --manifest <MANIFEST> --target storyboard_review --actor <USER> --note <NOTE>
+```
 
-- 密钥只放在用户项目的 `.env.local`，不要写入配置、日志或对话。
-- 品牌名、印章、音色和 BGM 由用户自行提供。
-- 使用付费服务前，用户应核对价格、模型能力、素材授权与供应商条款。
-- 供应商能力不满足画幅、分辨率或时长时，Skill 会在生成前停止。
-- 生成失败不会自动重试，避免重复扣费。
+Agent 完成五镜头分镜和提示词后，让用户审核 `storyboard_review`。
 
-## 开源边界
+> **付费确认：** 以下生成命令的每一次执行都必须先向用户展示供应商、模型、数量、规格、预计费用和输出，并在当前对话获得针对本次调用的清晰批准。不得将费用未知当作零元。
 
-本仓库不包含任何真实密钥、固定 voice ID、克隆样本、商业音乐、既有账号品牌资产、对标原始素材、真实任务记录或用户生产文件。
+生成并逐张审核分镜图：
+
+```bash
+python3 scripts/generate.py image --manifest <MANIFEST> --purpose shot --shot shot-01 --prompt-file <PROMPT> --estimated-cost <COST>
+```
+
+完成五镜并批准 `images_review` 后，单次生成人声、做 ASR：
+
+```bash
+python3 scripts/generate.py speech --manifest <MANIFEST> --text-file <SCRIPT> --estimated-cost <COST>
+python3 scripts/generate.py asr --manifest <MANIFEST> --audio <AUDIO> --estimated-cost <COST>
+python3 scripts/build_subtitles.py --manifest <MANIFEST> --asr-json <ASR_JSON> --output subtitles/subtitles.ass
+```
+
+审核 `voice_review` 后，每镜单独生成和单独审核：
+
+```bash
+python3 scripts/generate.py video --manifest <MANIFEST> --shot shot-01 --image <IMAGE> --prompt-file <PROMPT> --estimated-cost <COST>
+```
+
+所有镜头批准后，本地合成并运行 QA：
+
+```bash
+python3 scripts/compose_video.py --manifest <MANIFEST> --output video/final/draft.mp4
+python3 scripts/qa_video.py --manifest <MANIFEST> --video <VIDEO> --report qa/report.json
+```
+
+QA 必须包含 ffprobe 规格、分镜开头定格检测、视觉/OCR 证据、旁白时长和 BGM 抽查。任一项缺失都是 `passed=false`，QA 脚本不会自动推进状态。
+
+> **付费确认：** 封面是新的付费节点。先展示两张封面的模型、规格和预计费用，获得当前明确批准，再记录 `cover_generation`。
+
+```bash
+python3 scripts/generate.py image --manifest <MANIFEST> --purpose cover --aspect-ratio 3:4 --prompt-file <COVER_PROMPT> --estimated-cost <COST>
+python3 scripts/generate.py image --manifest <MANIFEST> --purpose cover --aspect-ratio 4:3 --prompt-file <COVER_PROMPT> --estimated-cost <COST>
+python3 scripts/generate.py vision --manifest <MANIFEST> --image <COVER> --question-file <OCR_QUESTION> --estimated-cost <COST>
+```
+
+两张封面都通过 OCR 和人工审核后，一起展示成片、QA 报告、封面和发布信息，获得 `final_review` 批准，再打包：
+
+```bash
+python3 scripts/package_delivery.py build --manifest <MANIFEST> --delivery-root <DELIVERY_ROOT>
+python3 scripts/package_delivery.py cleanup-list --manifest <MANIFEST>
+```
+
+标准交付目录包含 `视频.mp4`、`封面-3x4.png`、`封面-4x3.png` 和 `发布信息.md`。`cleanup-list` 只读列出临时、失败和被取代文件，不删除。
+
+## 边界
+
+- 第一版不自动登录或发布到任何平台。
+- 第一版不自动删除文件；交付包、manifest 和 approved 资产永远不出现在清理候选中。
+- 失败不自动重试，不擅自切换供应商、模型、分辨率、声音或 BGM。
+- 未得到视觉/OCR 工具结果时，不猜测图像已通过。
 
 ## 许可证
 

@@ -75,6 +75,8 @@ passed
 
 任一必需项缺失或失败时 `passed=false`，不得进入正式交付。
 
+`qa_video.py` 不把“没有检查到结果”视为通过。`ocr` 必须来自已配置的视觉适配器，`bgm` 必须有音量抽查证据；两者任一缺失时报告必须失败。当合成参数变更时，重新执行整片 QA，不沿用旧报告的通过结论。
+
 ## 交付目录
 
 ```text
@@ -86,3 +88,16 @@ passed
 ```
 
 发布信息包含账号名、简介、封面词、16 字以内短标题、自然描述和 3–5 个话题。第一版不自动发布。
+
+交付前必须同时满足：
+
+- manifest 仍在 `final_review` 阶段，且 `final_review` 记录为已批准。
+- `qa.passed=true`，最终成片资产已批准。
+- 3:4 和 4:3 封面均已通过人工审核，且 OCR `matches=true` 或 `passed=true`。
+- 发布信息字段齐全，话题数量为 3–5 个。
+
+`package_delivery.py build` 复制而非移动定稿资产，且拒绝覆盖非空交付目录。成功复制后才将状态向前转换为 `delivery_ready`。
+
+## 清理候选
+
+`package_delivery.py cleanup-list --manifest <MANIFEST>` 只列出 manifest 中标记为临时、失败、否决、被取代的文件及字节数，不执行删除。清单排除 approved 资产、manifest、交付目录及与这些路径存在父子包含关系的目标。真正删除不属于第一版 Skill 的自动能力。
